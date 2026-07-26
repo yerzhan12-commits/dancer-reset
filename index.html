@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>RESET — мобильность и расслабление для танцора</title>
+<style>
+  :root{
+    --bg:#0e0e10;
+    --bg2:#161618;
+    --card:#1c1c1f;
+    --card2:#232326;
+    --accent:#B15CE0;
+    --accent-dim:#4a2361;
+    --text:#f2f0ee;
+    --muted:#9b9894;
+    --line:#2c2c2f;
+    --good:#3ba55d;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+  }
+  #app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    background:var(--bg);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .screen{display:none; flex:1; flex-direction:column; padding-bottom:76px;}
+  .screen.active{display:flex;}
+
+  /* ---------- Welcome ---------- */
+  #screen-welcome{padding:32px 24px; justify-content:center; align-items:center; text-align:center; min-height:100vh;}
+  #screen-welcome .logo{
+    font-size:36px; font-weight:800; letter-spacing:1px; color:var(--accent); margin-bottom:6px; line-height:1.15;
+  }
+  #screen-welcome .logo-sub{color:var(--muted); font-size:13px; margin-bottom:28px;}
+  #screen-welcome p{line-height:1.6; font-size:15px; color:#d8d5d1; text-align:left; white-space:pre-line;}
+  #screen-welcome .phases{margin:20px 0; text-align:left; width:100%;}
+  #screen-welcome .phase-row{
+    display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); align-items:baseline;
+  }
+  #screen-welcome .phase-row:last-child{border-bottom:none;}
+  #screen-welcome .phase-num{font-size:18px; min-width:26px;}
+  #screen-welcome .phase-txt{font-size:13.5px; color:#cfccc8;}
+  #start-btn{
+    margin-top:24px; width:100%; padding:16px; font-size:16px; font-weight:700;
+    background:var(--accent); color:#1a0a24; border:none; border-radius:14px; cursor:pointer;
+  }
+  #start-btn:active{opacity:.85;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:5;
+    background:rgba(14,14,16,.92); backdrop-filter:blur(6px);
+    padding:16px 18px 12px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:10px;
+  }
+  .topbar .back-btn{
+    background:none; border:none; color:var(--accent); font-size:20px; cursor:pointer; padding:0 4px 0 0;
+  }
+  .topbar h1{font-size:17px; margin:0; font-weight:700; flex:1;}
+  .topbar .sub{font-size:12px; color:var(--muted);}
+
+  /* ---------- Routines list ---------- */
+  .routine-list{padding:16px 18px 20px; display:flex; flex-direction:column; gap:12px;}
+  .routine-card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px;
+    display:flex; gap:14px; align-items:center; cursor:pointer; position:relative;
+  }
+  .routine-card.done{border-color:var(--good);}
+  .routine-card .r-icon{font-size:28px; flex-shrink:0;}
+  .routine-card .r-body{flex:1; min-width:0;}
+  .routine-card .r-title{font-size:15.5px; font-weight:700;}
+  .routine-card .r-desc{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.4;}
+  .routine-card .r-progress{font-size:11px; color:var(--accent); margin-top:8px; font-weight:600;}
+  .routine-card .r-chev{font-size:18px; color:var(--muted); flex-shrink:0;}
+
+  /* ---------- Routine detail ---------- */
+  .day-nav{
+    display:flex; align-items:center; justify-content:space-between; padding:14px 18px 6px;
+  }
+  .day-nav button{
+    background:var(--card); border:1px solid var(--line); color:var(--text);
+    border-radius:10px; padding:8px 14px; font-size:14px; cursor:pointer;
+  }
+  .day-nav button:disabled{opacity:.3;}
+  .day-nav .day-title{font-weight:700; font-size:15px; text-align:center;}
+  .day-nav .day-title small{display:block; font-weight:400; color:var(--muted); font-size:11px; margin-top:2px;}
+
+  .progress-wrap{padding:6px 18px 4px;}
+  .progress-bar-bg{height:8px; background:var(--card2); border-radius:6px; overflow:hidden;}
+  .progress-bar-fill{height:100%; background:var(--accent); width:0%; transition:width .25s;}
+  .progress-label{font-size:11px; color:var(--muted); margin-top:5px; text-align:right;}
+
+  .tip-box{
+    margin:12px 18px; padding:12px 14px; background:linear-gradient(135deg,#241c2e,#1c1c1f);
+    border:1px solid var(--accent-dim); border-radius:12px; font-size:13px; line-height:1.5; color:#ecdcf5;
+  }
+  .warn-box{
+    margin:12px 18px 0; padding:12px 14px; background:linear-gradient(135deg,#241012,#1c1c1f);
+    border:1px solid #6b2a2a; border-radius:12px; font-size:12.5px; line-height:1.5; color:#f0c9c9;
+  }
+
+  .ex-list{padding:4px 18px 20px; display:flex; flex-direction:column; gap:10px;}
+  .ex-row{
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 12px;
+    display:flex; align-items:flex-start; gap:10px;
+  }
+  .ex-row.checked{border-color:var(--good); background:#152018;}
+  .ex-check{
+    width:24px; height:24px; border-radius:7px; border:2px solid var(--muted); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; margin-top:1px; background:transparent;
+  }
+  .ex-row.checked .ex-check{background:var(--good); border-color:var(--good); color:#fff; font-size:14px; font-weight:800;}
+  .ex-body{flex:1; min-width:0;}
+  .ex-name{font-size:14.5px; font-weight:700; cursor:pointer;}
+  .ex-row.checked .ex-name{color:#b9d9c4; text-decoration:line-through; text-decoration-color:#4a7a5c;}
+  .ex-meta{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.4;}
+  .ex-actions{display:flex; gap:8px; margin-top:8px;}
+  .ex-actions button{
+    font-size:11.5px; padding:6px 10px; border-radius:8px; border:1px solid var(--line);
+    background:var(--card2); color:var(--text); cursor:pointer;
+  }
+  .ex-actions button.timer-btn{color:var(--accent); border-color:var(--accent-dim);}
+
+  /* ---------- About / Guide screens ---------- */
+  .about-list{padding:12px 18px 20px; display:flex; flex-direction:column; gap:10px;}
+  .about-section-title{padding:14px 2px 2px; font-size:13px; font-weight:800; color:var(--accent); letter-spacing:.4px;}
+  .about-card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px;}
+  .about-card h3{margin:0 0 8px; font-size:15px;}
+  .about-card .label{font-size:11px; color:var(--accent); font-weight:700; letter-spacing:.4px; margin:10px 0 3px;}
+  .about-card .label:first-of-type{margin-top:2px;}
+  .about-card p{margin:0; font-size:13px; line-height:1.5; color:#cfccc8;}
+  .video-btn{
+    margin-top:12px; width:100%; padding:10px; border-radius:9px; border:1px dashed var(--accent-dim);
+    background:none; color:var(--accent); font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .video-btn:disabled{opacity:.55; cursor:default;}
+  .video-embed{
+    margin-top:12px; width:100%; aspect-ratio:16/9; border-radius:9px; overflow:hidden; background:#000;
+  }
+  .video-embed iframe{width:100%; height:100%; border:0; display:block;}
+
+  .guide-section-title{padding:16px 18px 2px; font-size:13px; font-weight:800; color:var(--accent); letter-spacing:.4px;}
+  .guide-list{padding:8px 18px 4px; display:flex; flex-direction:column;}
+  .guide-row{display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line);}
+  .guide-row:last-child{border-bottom:none;}
+  .guide-row .gnum{min-width:96px; font-size:12.5px; font-weight:700; color:var(--accent);}
+  .guide-row .gtxt{font-size:13px; line-height:1.5; color:#cfccc8;}
+  .guide-bullets{padding:6px 18px 20px;}
+  .guide-bullets li{font-size:13px; line-height:1.55; color:#cfccc8; margin-bottom:10px;}
+
+  /* ---------- Bottom nav ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px; display:flex; background:var(--bg2);
+    border-top:1px solid var(--line); z-index:10;
+  }
+  .bottom-nav button{
+    flex:1; background:none; border:none; color:var(--muted); padding:10px 0 8px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:3px; font-size:9.5px;
+  }
+  .bottom-nav button .ic{font-size:18px;}
+  .bottom-nav button.active{color:var(--accent);}
+
+  /* ---------- Modal (exercise info / timer) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:50; display:none;
+    align-items:flex-end; justify-content:center;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal-sheet{
+    width:100%; max-width:480px; background:var(--bg2); border-radius:20px 20px 0 0;
+    padding:18px 20px 26px; max-height:82vh; overflow-y:auto;
+  }
+  .modal-sheet .close-row{display:flex; justify-content:flex-end; margin-bottom:4px;}
+  .modal-sheet .close-row button{
+    background:var(--card); border:none; color:var(--muted); width:30px; height:30px; border-radius:50%;
+    font-size:15px; cursor:pointer;
+  }
+  .modal-sheet h3{margin:0 0 10px; font-size:17px;}
+  .modal-sheet .label{font-size:11px; color:var(--accent); font-weight:700; letter-spacing:.4px; margin:12px 0 3px;}
+  .modal-sheet .label:first-of-type{margin-top:0;}
+  .modal-sheet p{margin:0; font-size:13.5px; line-height:1.55; color:#d5d2ce;}
+
+  /* timer modal */
+  #timer-modal .modal-sheet{text-align:center;}
+  #timer-name{font-size:14px; color:var(--muted); margin-bottom:2px;}
+  #timer-phase{font-size:15px; font-weight:700; color:var(--accent); margin-bottom:10px; min-height:20px;}
+  #timer-display{font-size:56px; font-weight:800; letter-spacing:1px; margin:6px 0 4px; font-variant-numeric:tabular-nums;}
+  #timer-round{font-size:12.5px; color:var(--muted); margin-bottom:18px;}
+  .timer-controls{display:flex; gap:10px; justify-content:center;}
+  .timer-controls button{
+    padding:12px 22px; border-radius:12px; border:none; font-size:14px; font-weight:700; cursor:pointer;
+  }
+  #timer-start{background:var(--accent); color:#1a0a24;}
+  #timer-reset{background:var(--card); color:var(--text); border:1px solid var(--line);}
+
+  ::-webkit-scrollbar{width:0;height:0;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== WELCOME ===================== -->
+  <div class="screen active" id="screen-welcome">
+    <div class="logo">RESET</div>
+    <div class="logo-sub">мобильность и расслабление для танцора</div>
+    <p>Пять готовых блоков под конкретные задачи: снять зажатость, открыть тазобедренный сустав и голеностоп, разгрузить шею/плечи и прокачать нейромышечную координацию. Не привязано к неделям — бери нужный блок, когда он нужен.</p>
+    <div class="phases">
+      <div class="phase-row"><div class="phase-num">😌</div><div class="phase-txt"><b>РАССЛАБЛЕНИЕ</b> — снять зажатость, разгрузить нервную систему</div></div>
+      <div class="phase-row"><div class="phase-num">🦵</div><div class="phase-txt"><b>ПОДВИЖНОСТЬ ТБС</b> — глубокие приседы и изоляции бедра без компенсации в пояснице</div></div>
+      <div class="phase-row"><div class="phase-num">🦶</div><div class="phase-txt"><b>ГОЛЕНОСТОП</b> — амплитуда и стабильность для releve и приземлений</div></div>
+      <div class="phase-row"><div class="phase-num">🧍</div><div class="phase-txt"><b>ОСАНКА</b> — разгрузить шею и грудной отдел</div></div>
+      <div class="phase-row"><div class="phase-num">🧠</div><div class="phase-txt"><b>НЕЙРОУПРАЖНЕНИЯ</b> — координация и скорость реакции</div></div>
+    </div>
+    <button id="start-btn">Начать →</button>
+  </div>
+
+  <!-- ===================== ROUTINES (home) ===================== -->
+  <div class="screen" id="screen-routines">
+    <div class="topbar"><h1>Блоки</h1></div>
+    <div class="routine-list" id="routine-list"></div>
+  </div>
+
+  <!-- ===================== ROUTINE DETAIL ===================== -->
+  <div class="screen" id="screen-routine">
+    <div class="topbar">
+      <button class="back-btn" id="routine-back">←</button>
+      <h1 id="routine-header-title"></h1>
+    </div>
+    <div class="day-nav">
+      <button id="routine-prev">‹ пред.</button>
+      <div class="day-title" id="routine-title-block"></div>
+      <button id="routine-next">след. ›</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="routine-progress-fill"></div></div>
+      <div class="progress-label" id="routine-progress-label"></div>
+    </div>
+    <div class="tip-box" id="routine-tip"></div>
+    <div class="warn-box" id="routine-warn" style="display:none;"></div>
+    <div class="ex-list" id="routine-ex-list"></div>
+  </div>
+
+  <!-- ===================== ABOUT EXERCISES ===================== -->
+  <div class="screen" id="screen-about">
+    <div class="topbar"><h1>Все упражнения</h1></div>
+    <div class="about-list" id="about-list"></div>
+  </div>
+
+  <!-- ===================== GUIDE ===================== -->
+  <div class="screen" id="screen-guide">
+    <div class="topbar"><h1>💡 Гайд</h1></div>
+
+    <div class="guide-section-title">КАК ЧАСТО ДЕЛАТЬ КАЖДЫЙ БЛОК</div>
+    <div class="guide-list" id="guide-timing"></div>
+
+    <div class="guide-section-title">ПОЧЕМУ ТАК</div>
+    <ul class="guide-bullets" id="guide-why"></ul>
+
+    <div class="guide-section-title">КОГДА ИДТИ К ВРАЧУ</div>
+    <ul class="guide-bullets" id="guide-doctor"></ul>
+  </div>
+
+  <!-- ===================== BOTTOM NAV ===================== -->
+  <div class="bottom-nav" id="bottom-nav" style="display:none;">
+    <button data-tab="routines"><span class="ic">📋</span>Блоки</button>
+    <button data-tab="about"><span class="ic">📖</span>Упражнения</button>
+    <button data-tab="guide"><span class="ic">💡</span>Гайд</button>
+  </div>
+
+  <!-- ===================== EXERCISE INFO MODAL ===================== -->
+  <div class="modal-overlay" id="info-modal">
+    <div class="modal-sheet">
+      <div class="close-row"><button onclick="closeModal('info-modal')">✕</button></div>
+      <h3 id="info-name"></h3>
+      <div class="label">ДЛЯ ЧЕГО</div>
+      <p id="info-purpose"></p>
+      <div class="label">КАК ВЫПОЛНЯТЬ</div>
+      <p id="info-howto"></p>
+      <div id="info-video"></div>
+    </div>
+  </div>
+
+  <!-- ===================== TIMER MODAL ===================== -->
+  <div class="modal-overlay" id="timer-modal">
+    <div class="modal-sheet">
+      <div class="close-row"><button onclick="closeTimer()">✕</button></div>
+      <div id="timer-name"></div>
+      <div id="timer-phase"></div>
+      <div id="timer-display">00:00</div>
+      <div id="timer-round"></div>
+      <div class="timer-controls">
+        <button id="timer-start" onclick="timerToggle()">Старт</button>
+        <button id="timer-reset" onclick="timerReset()">Сброс</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   DATA: exercise library
+========================================================= */
+const EXERCISES = {
+  breathing478:{name:"Дыхание 4-7-8", purpose:"Быстро снижает тонус симпатической нервной системы — то самое «не могу расслабиться, всё контролирую».", howto:"Сидя или лёжа, глаза закрыты: вдох через нос 4 сек → задержка 7 сек → медленный выдох через рот 8 сек. 6 циклов подряд.", video:null},
+  pnfQuad:{name:"PNF-растяжка передней поверхности бедра", purpose:"Расслабление через напряжение-отпускание работает лучше обычной статики именно при общей зажатости.", howto:"Захватить стопу сзади, лёгкое напряжение (тянуть ногу в захват) 6 сек, затем полностью отпустить и углубить растяжение 20 сек. По 3 цикла на каждую ногу.", video:null},
+  pnfShoulder:{name:"PNF-растяжка плеч и груди", purpose:"Снимает зажатость в плечевом поясе, которая часто копится от многочасовых репетиций перед зеркалом.", howto:"Рука поперёк груди, лёгкое напряжение против придерживающей руки 6 сек, затем отпустить и углубить растяжение 20 сек. По 3 цикла на сторону.", video:null},
+  pnfNeck:{name:"PNF-растяжка шеи", purpose:"Аккуратно снимает накопленное напряжение в шее без резких движений.", howto:"Наклон головы к плечу, лёгкое давление рукой против наклона 5 сек, отпустить и мягко углубить наклон 15 сек. По 2 цикла на сторону, без рывков.", video:null},
+  foamRollLegs:{name:"Миофасциальный релиз: икры и бёдра", purpose:"Снимает локальные зажимы в ногах после интенсивных репетиций и долгих переездов.", howto:"Медленно перекатываться на ролле, находить плотные/болезненные точки и задерживаться на них, не пролетать быстро. По 60 сек на зону: икра левая/правая, бедро переднее левое/правое.", video:null},
+  foamRollBack:{name:"Миофасциальный релиз: грудной отдел на ролле", purpose:"Расслабляет мышцы вдоль грудного отдела и параллельно мягко открывает грудную клетку.", howto:"Лечь спиной поперёк ролла на уровне лопаток, руки за голову, медленно раскачиваться вверх-вниз 90 сек.", video:null},
+  pmr:{name:"Прогрессивная мышечная релаксация (Джекобсон)", purpose:"Учит телу распознавать разницу между напряжением и настоящим расслаблением — базовый навык для тех, кто «не умеет отпустить».", howto:"Лёжа, последовательно: стопы → голени → бёдра → живот → кисти → плечи → лицо. Каждую зону напрячь на 5 сек, затем полностью отпустить на 10 сек и прочувствовать разницу.", video:null},
+  hip9090:{name:"90/90 переходы", purpose:"Одно из лучших упражнений на подвижность ТБС во внутренней и внешней ротации сразу.", howto:"Сидя, обе ноги согнуты под 90°. Перекладывать таз из стороны в сторону, не помогая руками, спина остаётся прямой.", video:null},
+  cossackSquat:{name:"Казачий присед (Cossack squat)", purpose:"Открывает ТБС и приводящие мышцы одновременно в глубоком диапазоне — то, что нужно для низких кей-поп позиций.", howto:"Широкая стойка, присесть в одну сторону, вторая нога прямая с опорой на пятку, задержаться внизу 2-3 сек. По 8 повторений на сторону.", video:null},
+  worldsGreatestStretch:{name:"World's Greatest Stretch", purpose:"Комплексно открывает ТБС, заднюю поверхность бедра и грудной отдел за одно движение.", howto:"Глубокий выпад вперёд, одна рука на полу, вторая тянется вверх с ротацией корпуса к передней ноге. 5 повторений на сторону.", video:null},
+  clamshellCircles:{name:"Круги бедром лёжа на боку", purpose:"Прицельно укрепляет и мобилизует ТБС в контролируемой амплитуде, а не только растягивает.", howto:"Лёжа на боку, колени согнуты. Поднять верхнее колено и рисовать бедром круги в воздухе — медленно, подконтрольно. 10 кругов в каждую сторону, затем сменить ногу.", video:null},
+  kneeToWall:{name:"Knee-to-wall (носок у стены)", purpose:"Прямой тест и тренажёр тыльного сгибания голеностопа — от него зависит глубина приседа и мягкость приземления.", howto:"Носок у стены, пятка на полу, стараться коснуться стены коленом, не отрывая пятку. Отодвигать стопу дальше от стены по мере прогресса. 10 повторений на каждую ногу.", video:null},
+  ankleAlphabet:{name:"Ankle alphabet (алфавит стопой)", purpose:"Прорабатывает голеностоп во всех плоскостях сразу — особенно полезно после долгого сидения на семинарах.", howto:"Сидя, приподнять стопу над полом и «написать» ей в воздухе весь алфавит, двигая только голеностопом. По разу каждой ногой.", video:null},
+  eccentricCalfRaise:{name:"Эксцентрические подъёмы на носок", purpose:"Укрепляет голеностоп именно в фазе торможения — там, где чаще всего случаются подворачивания при резких сменах опоры.", howto:"Подняться на носки двумя ногами, затем медленно (4 сек) опуститься на одной ноге. 3 подхода по 12 повторений.", video:null},
+  bandAnkle:{name:"Резинка на голеностоп (инверсия/эверсия)", purpose:"Укрепляет боковую стабильность голеностопа — защита от подворачивания при резких сменах веса в хореографии.", howto:"Резинка вокруг стопы, зафиксировать другой конец. Двигать стопой внутрь и наружу против сопротивления резинки. 3 подхода по 15 повторений в каждую сторону.", video:null},
+  catCowThoracic:{name:"Cat-cow с акцентом на грудной отдел", purpose:"Мобилизует именно грудной отдел позвоночника, разгружая шею и поясницу от лишней компенсации.", howto:"На четвереньках, округлять и прогибать спину, стараясь вести движение из зоны между лопаток, а не из поясницы. 10 медленных повторений.", video:null},
+  threadNeedle:{name:"Thread the needle (ротация грудного отдела)", purpose:"Целенаправленно возвращает ротацию в грудной отдел — то, что обычно первым теряет подвижность от сутулости.", howto:"На четвереньках, одна рука «продевается» под грудью в сторону, плечо опускается к полу, затем рука раскрывается вверх с ротацией корпуса. 8 повторений на сторону.", video:null},
+  wallAngels:{name:"Wall angels", purpose:"Прямой антидот круглым плечам: учит держать плечи разведёнными, не поднимая их к ушам.", howto:"Спиной и поясницей плотно к стене, руки в форме буквы «W», скользить руками вверх-вниз вдоль стены, не отрывая поясницу и запястья от стены. 3 подхода по 10 повторений.", video:null},
+  facePulls:{name:"Face pulls резинкой", purpose:"Укрепляет заднюю дельту и мышцы между лопаток — именно то, что обычно ослаблено при круглой осанке.", howto:"Резинка на уровне груди, тянуть к лицу, разводя локти в стороны и сводя лопатки. 3 подхода по 15 повторений.", video:null},
+  crossCrawl:{name:"Cross-crawl (перекрёстные касания)", purpose:"Разогревает межполушарную координацию перед разучиванием новой связки.", howto:"Стоя или лёжа, касаться правым локтем левого колена и наоборот, в среднем темпе. 20 повторений.", video:null},
+  reactionClap:{name:"Реакция на хлопок / цвет", purpose:"Тренирует скорость реакции, нужную для точного синхрона в группе.", howto:"Партнёр внезапно хлопает или называет цвет/цифру — нужно мгновенно сменить позу или направление движения. 8-10 повторений в разном темпе.", video:null},
+  balanceEyesClosed:{name:"Баланс на одной ноге с закрытыми глазами", purpose:"Убирает зрительную «подстраховку» и заставляет работать проприоцепцию — чистые позы без визуальной доводки.", howto:"Встать на одну ногу, закрыть глаза, удерживать баланс. 20-30 сек на каждую ногу.", video:null},
+  countBackward:{name:"Счёт в обратном порядке во время связки", purpose:"Разделяет «думающий» и «двигательный» мозг — именно то, что нужно при постоянном контроле каждого движения.", howto:"Выполнять уже разученную связку, одновременно вслух считая в обратном порядке, например от 30.", video:null},
+  ladderRhythm:{name:"Zigzag/ladder работа ног со сменой ритма", purpose:"Развивает адаптивность к неожиданной смене темпа — то, что и есть в кей-поп хореографии.", howto:"Работа ног по координационной лестнице (или расчерченным клеткам на полу) со сменой ритма, например 2-2-1 вместо ровного счёта. 2-3 прохода.", video:null}
+};
+
+/* =========================================================
+   VIDEO: YouTube embed helpers
+========================================================= */
+function ytId(input){
+  if(!input) return null;
+  const m = input.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{6,})/);
+  if(m) return m[1];
+  if(/^[a-zA-Z0-9_-]{6,}$/.test(input)) return input;
+  return null;
+}
+function videoAreaHtml(video){
+  const id = ytId(video);
+  if(id){
+    return '<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Видео" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+  }
+  return '<button class="video-btn" disabled>▶ Видео скоро появится</button>';
+}
+
+/* =========================================================
+   DATA: 5 routines
+   ex(id, meta, timer?) — timer: {rounds, phases:[{label,sec}]}
+========================================================= */
+function ex(id, meta, timer){ return {id, meta, timer: timer||null}; }
+function holdTimer(rounds, phases){ return {rounds, phases}; }
+function restTimer(rounds, restSec){ return {rounds, phases:[{label:"Отдых", sec:restSec}]}; }
+
+const ROUTINES = [
+  {
+    id:"relax", icon:"😌", title:"Расслабление",
+    short:"Снять зажатость, разгрузить нервную систему",
+    tip:"Зажатость чаще идёт не от мышц, а от нервной системы в режиме постоянного контроля. Делай этот блок вечером или сразу после насыщенного дня/семинара.",
+    exercises:[
+      ex("breathing478","6 циклов, сидя или лёжа с закрытыми глазами", holdTimer(6,[{label:"Вдох",sec:4},{label:"Задержка",sec:7},{label:"Выдох",sec:8}])),
+      ex("pnfQuad","3 цикла на каждую ногу: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}])),
+      ex("pnfShoulder","3 цикла на каждую сторону: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}])),
+      ex("pnfNeck","2 цикла на каждую сторону, без резких движений: 5 сек напряжение → 15 сек растяжение", holdTimer(2,[{label:"Напряжение",sec:5},{label:"Растяжение",sec:15}])),
+      ex("foamRollLegs","по 60 сек на зону: икра лев./прав., бедро переднее лев./прав.", holdTimer(4,[{label:"Прокатка",sec:60}])),
+      ex("foamRollBack","90 сек, медленно раскачиваясь", holdTimer(1,[{label:"Прокатка",sec:90}])),
+      ex("pmr","7 зон тела по очереди: 5 сек напряжение → 10 сек отпустить", holdTimer(7,[{label:"Напряжение",sec:5},{label:"Отпустить",sec:10}]))
+    ]
+  },
+  {
+    id:"hip", icon:"🦵", title:"Подвижность ТБС",
+    short:"Глубокие приседы и изоляции бедра без ухода в поясницу",
+    tip:"Кей-поп требует и глубоких приседов, и резких изоляций бедра — без подвижности ТБС нагрузка компенсируется в пояснице.",
+    exercises:[
+      ex("hip9090","8-10 повторений, без помощи руками, спина прямая"),
+      ex("cossackSquat","8 повторений на сторону, задержка внизу 2-3 сек", holdTimer(8,[{label:"Присед + пауза",sec:3}])),
+      ex("worldsGreatestStretch","5 повторений на сторону"),
+      ex("clamshellCircles","10 кругов в каждую сторону на каждой ноге, медленно и подконтрольно")
+    ]
+  },
+  {
+    id:"ankle", icon:"🦶", title:"Подвижность голеностопа",
+    short:"Амплитуда и стабильность для releve и приземлений",
+    tip:"Важно для releve, приземлений и резких смен опоры — особенно после долгого сидения на семинарах.",
+    exercises:[
+      ex("kneeToWall","10 повторений на каждую ногу"),
+      ex("ankleAlphabet","по одному разу каждой ногой", holdTimer(2,[{label:"Алфавит стопой",sec:45}])),
+      ex("eccentricCalfRaise","3 подхода × 12 повторений, опускание 4 сек", restTimer(3,45)),
+      ex("bandAnkle","3 подхода × 15 повторений в каждую сторону", restTimer(3,45))
+    ]
+  },
+  {
+    id:"posture", icon:"🧍", title:"Осанка и грудной отдел",
+    short:"Разгрузить шею и между лопаток",
+    tip:"В 18 лет это чаще мышечный дисбаланс от многочасовых репетиций и телефона, а не истинный остеохондроз. Делай короткими дозами каждый день — тут важна регулярность, а не длительность.",
+    warn:"⚠ Если боль в шее или между лопаток не проходит, повторяется регулярно или отдаёт в руку — это повод один раз показать её ортопеду/неврологу, чтобы понять точную причину, а не только делать упражнения.",
+    exercises:[
+      ex("catCowThoracic","10 медленных повторений"),
+      ex("threadNeedle","8 повторений на сторону"),
+      ex("wallAngels","3 подхода × 10 повторений", restTimer(3,45)),
+      ex("facePulls","3 подхода × 15 повторений", restTimer(3,45))
+    ]
+  },
+  {
+    id:"neuro", icon:"🧠", title:"Нейроупражнения",
+    short:"Координация и скорость реакции",
+    tip:"Это то, что отличает «чистого» танцора — скорость нервной передачи между полушариями и телом, а не только гибкость. Хорошо встраивается в разминку перед разучиванием новой связки.",
+    exercises:[
+      ex("crossCrawl","20 повторений", holdTimer(1,[{label:"Выполнение",sec:40}])),
+      ex("reactionClap","8-10 повторений в разном темпе, нужен партнёр"),
+      ex("balanceEyesClosed","20-30 сек на каждую ногу", holdTimer(2,[{label:"Баланс",sec:25}])),
+      ex("countBackward","1 связка целиком, считая вслух от 30 назад"),
+      ex("ladderRhythm","2-3 прохода, ритм 2-2-1 вместо ровного счёта")
+    ]
+  }
+];
+
+const GUIDE_TIMING = [
+  {period:"Расслабление", text:"Вечером после каждого интенсивного дня/семинара. В обычном режиме — минимум через день."},
+  {period:"ТБС и голеностоп", text:"3-4 раза в неделю, лучше всего как часть разминки перед тренировкой или репетицией."},
+  {period:"Осанка", text:"Каждый день понемногу (5-7 минут) — тут регулярность важнее длительности одного подхода."},
+  {period:"Нейроупражнения", text:"Не нужен отдельный день — встраивай в разминку перед разучиванием новой хореографии."}
+];
+const GUIDE_WHY = [
+  "Зажатость у танцоров чаще идёт от нервной системы в режиме постоянного контроля (техника, оценка, синхрон с группой), а не только от мышц — поэтому в блоке «Расслабление» упор на дыхание и PNF, а не только на статическую растяжку.",
+  "Без подвижности ТБС и голеностопа тело ищет амплитуду там, где её быть не должно — чаще всего в пояснице. Отсюда и разделение на отдельные блоки под каждый сустав.",
+  "Круглая спина и зажатая шея в 18 лет обычно результат многочасовых репетиций перед зеркалом и телефона, а не возрастных изменений — это хорошо поддаётся коррекции регулярными короткими подходами.",
+  "Нейроупражнения не про гибкость, а про скорость передачи сигнала между мозгом и телом — именно это даёт «чистоту» движения и лучший синхрон в группе."
+];
+const GUIDE_DOCTOR = [
+  "Боль в шее или между лопаток не проходит больше 1-2 недель, несмотря на регулярные упражнения.",
+  "Боль отдаёт в руку, сопровождается онемением или слабостью в кисти.",
+  "Резкая, острая боль при конкретном движении, а не просто общее напряжение.",
+  "В этих случаях — один раз показать ортопеду или неврологу, чтобы понять точную причину, а дальше уже корректировать программу под диагноз."
+];
+
+/* =========================================================
+   STATE
+========================================================= */
+const STORAGE_KEY = "dancer_reset_progress_v1";
+let state = loadState();
+let currentRoutineIdx = state.currentRoutine || 0;
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {started:false, currentRoutine:0, checks:{}};
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function isChecked(routineIdx, exIdx){
+  return !!(state.checks[routineIdx] && state.checks[routineIdx][exIdx]);
+}
+function toggleCheck(routineIdx, exIdx){
+  if(!state.checks[routineIdx]) state.checks[routineIdx] = {};
+  state.checks[routineIdx][exIdx] = !state.checks[routineIdx][exIdx];
+  saveState();
+}
+function routineCompletion(routineIdx){
+  const total = ROUTINES[routineIdx].exercises.length;
+  const done = state.checks[routineIdx] ? Object.values(state.checks[routineIdx]).filter(Boolean).length : 0;
+  return {done, total};
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+function setTab(tab){
+  document.querySelectorAll(".bottom-nav button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.tab===tab);
+  });
+}
+
+document.getElementById("start-btn").addEventListener("click", ()=>{
+  state.started = true;
+  saveState();
+  document.getElementById("bottom-nav").style.display = "flex";
+  renderRoutines();
+  showScreen("screen-routines");
+  setTab("routines");
+});
+
+document.querySelectorAll(".bottom-nav button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const tab = btn.dataset.tab;
+    setTab(tab);
+    if(tab==="routines"){ renderRoutines(); showScreen("screen-routines"); }
+    if(tab==="about"){ renderAbout(); showScreen("screen-about"); }
+    if(tab==="guide"){ renderGuide(); showScreen("screen-guide"); }
+  });
+});
+
+document.getElementById("routine-back").addEventListener("click", ()=>{
+  renderRoutines();
+  showScreen("screen-routines");
+  setTab("routines");
+});
+document.getElementById("routine-prev").addEventListener("click", ()=>{
+  if(currentRoutineIdx>0){ currentRoutineIdx--; renderRoutine(currentRoutineIdx); }
+});
+document.getElementById("routine-next").addEventListener("click", ()=>{
+  if(currentRoutineIdx<ROUTINES.length-1){ currentRoutineIdx++; renderRoutine(currentRoutineIdx); }
+});
+
+/* =========================================================
+   RENDER: Routines list (home)
+========================================================= */
+function renderRoutines(){
+  const list = document.getElementById("routine-list");
+  list.innerHTML = "";
+  ROUTINES.forEach((r, idx)=>{
+    const {done, total} = routineCompletion(idx);
+    const card = document.createElement("div");
+    card.className = "routine-card" + (done===total ? " done" : "");
+    card.innerHTML =
+      '<div class="r-icon">'+r.icon+'</div>'+
+      '<div class="r-body">'+
+        '<div class="r-title">'+r.title+'</div>'+
+        '<div class="r-desc">'+r.short+'</div>'+
+        '<div class="r-progress">'+done+' / '+total+' выполнено</div>'+
+      '</div>'+
+      '<div class="r-chev">›</div>';
+    card.addEventListener("click", ()=>{
+      currentRoutineIdx = idx;
+      state.currentRoutine = idx;
+      saveState();
+      renderRoutine(idx);
+      showScreen("screen-routine");
+    });
+    list.appendChild(card);
+  });
+}
+
+/* =========================================================
+   RENDER: Routine detail
+========================================================= */
+function renderRoutine(idx){
+  const r = ROUTINES[idx];
+  document.getElementById("routine-header-title").textContent = r.icon + " " + r.title;
+  document.getElementById("routine-title-block").innerHTML =
+    r.title + "<small>Блок " + (idx+1) + " из " + ROUTINES.length + "</small>";
+  document.getElementById("routine-prev").disabled = idx===0;
+  document.getElementById("routine-next").disabled = idx===ROUTINES.length-1;
+  document.getElementById("routine-tip").innerHTML = "💡 " + r.tip;
+
+  const warnEl = document.getElementById("routine-warn");
+  if(r.warn){
+    warnEl.style.display = "block";
+    warnEl.innerHTML = r.warn;
+  } else {
+    warnEl.style.display = "none";
+  }
+
+  const {done, total} = routineCompletion(idx);
+  document.getElementById("routine-progress-fill").style.width = (total? (done/total*100) : 0) + "%";
+  document.getElementById("routine-progress-label").textContent = done + " / " + total + " выполнено";
+
+  const list = document.getElementById("routine-ex-list");
+  list.innerHTML = "";
+  r.exercises.forEach((item, exIdx)=>{
+    const info = EXERCISES[item.id];
+    const checked = isChecked(idx, exIdx);
+    const row = document.createElement("div");
+    row.className = "ex-row" + (checked ? " checked" : "");
+
+    const check = document.createElement("div");
+    check.className = "ex-check";
+    check.textContent = checked ? "✓" : "";
+    check.addEventListener("click", ()=>{
+      toggleCheck(idx, exIdx);
+      renderRoutine(idx);
+    });
+
+    const body = document.createElement("div");
+    body.className = "ex-body";
+    const name = document.createElement("div");
+    name.className = "ex-name";
+    name.textContent = info.name;
+    name.addEventListener("click", ()=> openInfo(item.id));
+    const meta = document.createElement("div");
+    meta.className = "ex-meta";
+    meta.textContent = item.meta;
+
+    const actions = document.createElement("div");
+    actions.className = "ex-actions";
+    const infoBtn = document.createElement("button");
+    infoBtn.textContent = "ⓘ Подробнее";
+    infoBtn.addEventListener("click", ()=> openInfo(item.id));
+    actions.appendChild(infoBtn);
+    if(item.timer){
+      const timerBtn = document.createElement("button");
+      timerBtn.className = "timer-btn";
+      timerBtn.textContent = "⏱ Таймер";
+      timerBtn.addEventListener("click", ()=> openTimer(info.name, item.timer));
+      actions.appendChild(timerBtn);
+    }
+
+    body.appendChild(name);
+    body.appendChild(meta);
+    body.appendChild(actions);
+    row.appendChild(check);
+    row.appendChild(body);
+    list.appendChild(row);
+  });
+}
+
+/* =========================================================
+   RENDER: About screen (grouped by routine)
+========================================================= */
+function renderAbout(){
+  const list = document.getElementById("about-list");
+  list.innerHTML = "";
+  ROUTINES.forEach(r=>{
+    const title = document.createElement("div");
+    title.className = "about-section-title";
+    title.textContent = r.icon + " " + r.title.toUpperCase();
+    list.appendChild(title);
+    r.exercises.forEach(item=>{
+      const info = EXERCISES[item.id];
+      const card = document.createElement("div");
+      card.className = "about-card";
+      card.innerHTML =
+        '<h3>'+info.name+'</h3>'+
+        '<div class="label">ДЛЯ ЧЕГО</div><p>'+info.purpose+'</p>'+
+        '<div class="label">КАК ВЫПОЛНЯТЬ</div><p>'+info.howto+'</p>'+
+        videoAreaHtml(info.video);
+      list.appendChild(card);
+    });
+  });
+}
+
+/* =========================================================
+   RENDER: Guide screen
+========================================================= */
+function renderGuide(){
+  const timing = document.getElementById("guide-timing");
+  timing.innerHTML = "";
+  GUIDE_TIMING.forEach(g=>{
+    const row = document.createElement("div");
+    row.className = "guide-row";
+    row.innerHTML = '<div class="gnum">'+g.period+'</div><div class="gtxt">'+g.text+'</div>';
+    timing.appendChild(row);
+  });
+
+  const why = document.getElementById("guide-why");
+  why.innerHTML = "";
+  GUIDE_WHY.forEach(text=>{
+    const li = document.createElement("li");
+    li.textContent = text;
+    why.appendChild(li);
+  });
+
+  const doctor = document.getElementById("guide-doctor");
+  doctor.innerHTML = "";
+  GUIDE_DOCTOR.forEach(text=>{
+    const li = document.createElement("li");
+    li.textContent = text;
+    doctor.appendChild(li);
+  });
+}
+
+/* =========================================================
+   MODAL: exercise info
+========================================================= */
+function openInfo(id){
+  const info = EXERCISES[id];
+  document.getElementById("info-name").textContent = info.name;
+  document.getElementById("info-purpose").textContent = info.purpose;
+  document.getElementById("info-howto").textContent = info.howto;
+  document.getElementById("info-video").innerHTML = videoAreaHtml(info.video);
+  document.getElementById("info-modal").classList.add("active");
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove("active");
+}
+
+/* =========================================================
+   TIMER
+========================================================= */
+let timerState = null; // {name, rounds, phases, round, phaseIdx, remaining, running, intervalId}
+let audioCtx = null;
+
+function beep(freq, dur){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+
+function openTimer(name, cfg){
+  clearTimerInterval();
+  timerState = {
+    name,
+    rounds: cfg.rounds,
+    phases: cfg.phases,
+    round: 1,
+    phaseIdx: 0,
+    remaining: cfg.phases[0].sec,
+    running: false,
+    intervalId: null
+  };
+  document.getElementById("timer-name").textContent = name;
+  updateTimerUI();
+  document.getElementById("timer-start").textContent = "Старт";
+  document.getElementById("timer-modal").classList.add("active");
+}
+function closeTimer(){
+  clearTimerInterval();
+  document.getElementById("timer-modal").classList.remove("active");
+}
+function clearTimerInterval(){
+  if(timerState && timerState.intervalId){
+    clearInterval(timerState.intervalId);
+    timerState.intervalId = null;
+  }
+  if(timerState) timerState.running = false;
+}
+function fmt(sec){
+  const m = Math.floor(sec/60);
+  const s = sec % 60;
+  return (m<10?"0":"")+m + ":" + (s<10?"0":"")+s;
+}
+function updateTimerUI(){
+  const t = timerState;
+  if(!t) return;
+  document.getElementById("timer-phase").textContent = t.phases[t.phaseIdx].label;
+  document.getElementById("timer-display").textContent = fmt(t.remaining);
+  document.getElementById("timer-round").textContent = "Повтор " + t.round + " из " + t.rounds;
+}
+function timerToggle(){
+  if(!timerState) return;
+  if(timerState.running){
+    clearTimerInterval();
+    document.getElementById("timer-start").textContent = "Продолжить";
+  } else {
+    timerState.running = true;
+    document.getElementById("timer-start").textContent = "Пауза";
+    timerState.intervalId = setInterval(timerTick, 1000);
+  }
+}
+function timerReset(){
+  if(!timerState) return;
+  clearTimerInterval();
+  timerState.round = 1;
+  timerState.phaseIdx = 0;
+  timerState.remaining = timerState.phases[0].sec;
+  document.getElementById("timer-start").textContent = "Старт";
+  updateTimerUI();
+}
+function timerTick(){
+  const t = timerState;
+  t.remaining--;
+  if(t.remaining <= 0){
+    beep(880, 0.18);
+    advanceTimer();
+    return;
+  }
+  if(t.remaining <= 3) beep(660, 0.08);
+  updateTimerUI();
+}
+function advanceTimer(){
+  const t = timerState;
+  if(t.phaseIdx < t.phases.length-1){
+    t.phaseIdx++;
+    t.remaining = t.phases[t.phaseIdx].sec;
+    updateTimerUI();
+    return;
+  }
+  if(t.round < t.rounds){
+    t.round++;
+    t.phaseIdx = 0;
+    t.remaining = t.phases[0].sec;
+    updateTimerUI();
+    return;
+  }
+  finishTimer();
+}
+function finishTimer(){
+  clearTimerInterval();
+  beep(880,0.15);
+  setTimeout(()=>beep(1046,0.2), 180);
+  document.getElementById("timer-phase").textContent = "Готово! 🎉";
+  document.getElementById("timer-display").textContent = "00:00";
+  document.getElementById("timer-start").textContent = "Старт";
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+(function init(){
+  if(state.started){
+    document.getElementById("bottom-nav").style.display = "flex";
+    renderRoutines();
+    showScreen("screen-routines");
+    setTab("routines");
+  }
+})();
+</script>
+</body>
+</html>
