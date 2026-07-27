@@ -36,7 +36,8 @@
     flex-direction:column;
   }
   .screen{display:none; flex:1; flex-direction:column; padding-bottom:76px;}
-  .screen.active{display:flex;}
+  .screen.active{display:flex; animation: screenFade .28s ease;}
+  @keyframes screenFade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
 
   /* ---------- Welcome ---------- */
   #screen-welcome{padding:32px 24px; justify-content:center; align-items:center; text-align:center; min-height:100vh;}
@@ -84,6 +85,13 @@
   .routine-card .r-desc{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.4;}
   .routine-card .r-progress{font-size:11px; color:var(--accent); margin-top:8px; font-weight:600;}
   .routine-card .r-chev{font-size:18px; color:var(--muted); flex-shrink:0;}
+  .routine-card:active{opacity:.75;}
+
+  .random-btn{
+    margin:14px 18px 0; padding:12px; border-radius:12px; border:1px dashed var(--accent-dim);
+    background:none; color:var(--accent); font-size:13.5px; font-weight:600; cursor:pointer; text-align:center; width:calc(100% - 36px);
+  }
+  .random-btn:active{opacity:.7;}
 
   /* ---------- Routine detail ---------- */
   .day-nav{
@@ -94,6 +102,7 @@
     border-radius:10px; padding:8px 14px; font-size:14px; cursor:pointer;
   }
   .day-nav button:disabled{opacity:.3;}
+  .day-nav button:active{opacity:.7;}
   .day-nav .day-title{font-weight:700; font-size:15px; text-align:center;}
   .day-nav .day-title small{display:block; font-weight:400; color:var(--muted); font-size:11px; margin-top:2px;}
 
@@ -120,7 +129,9 @@
   .ex-check{
     width:24px; height:24px; border-radius:7px; border:2px solid var(--muted); flex-shrink:0;
     display:flex; align-items:center; justify-content:center; cursor:pointer; margin-top:1px; background:transparent;
+    transition:transform .12s ease;
   }
+  .ex-check:active{transform:scale(0.8);}
   .ex-row.checked .ex-check{background:var(--good); border-color:var(--good); color:#fff; font-size:14px; font-weight:800;}
   .ex-body{flex:1; min-width:0;}
   .ex-name{font-size:14.5px; font-weight:700; cursor:pointer;}
@@ -207,6 +218,12 @@
   #timer-reset{background:var(--card); color:var(--text); border:1px solid var(--line);}
 
   ::-webkit-scrollbar{width:0;height:0;}
+
+  @media (min-width:560px){
+    body{ background: radial-gradient(circle at 50% -10%, #241a2d, var(--bg) 55%); min-height:100vh; }
+    #app{ box-shadow:0 0 60px rgba(0,0,0,.55); border-left:1px solid var(--line); border-right:1px solid var(--line); margin:0 auto; }
+    .bottom-nav{ box-shadow:0 0 60px rgba(0,0,0,.55); }
+  }
 </style>
 </head>
 <body>
@@ -216,13 +233,15 @@
   <div class="screen active" id="screen-welcome">
     <div class="logo">RESET</div>
     <div class="logo-sub">мобильность и расслабление для танцора</div>
-    <p>Пять готовых блоков под конкретные задачи: снять зажатость, открыть тазобедренный сустав и голеностоп, разгрузить шею/плечи и прокачать нейромышечную координацию. Не привязано к неделям — бери нужный блок, когда он нужен.</p>
+    <p>Семь готовых блоков под конкретные задачи: разогреться перед тренировкой, снять зажатость, открыть тазобедренный сустав и голеностоп, разгрузить шею/плечи, прокачать нейромышечную координацию и грамотно остыть после нагрузки. Не привязано к неделям — бери нужный блок, когда он нужен, или жми «Случайный блок».</p>
     <div class="phases">
+      <div class="phase-row"><div class="phase-num">🔥</div><div class="phase-txt"><b>РАЗМИНКА</b> — общая суставная разминка перед тренировкой</div></div>
       <div class="phase-row"><div class="phase-num">😌</div><div class="phase-txt"><b>РАССЛАБЛЕНИЕ</b> — снять зажатость, разгрузить нервную систему</div></div>
       <div class="phase-row"><div class="phase-num">🦵</div><div class="phase-txt"><b>ПОДВИЖНОСТЬ ТБС</b> — глубокие приседы и изоляции бедра без компенсации в пояснице</div></div>
       <div class="phase-row"><div class="phase-num">🦶</div><div class="phase-txt"><b>ГОЛЕНОСТОП</b> — амплитуда и стабильность для releve и приземлений</div></div>
       <div class="phase-row"><div class="phase-num">🧍</div><div class="phase-txt"><b>ОСАНКА</b> — разгрузить шею и грудной отдел</div></div>
       <div class="phase-row"><div class="phase-num">🧠</div><div class="phase-txt"><b>НЕЙРОУПРАЖНЕНИЯ</b> — координация и скорость реакции</div></div>
+      <div class="phase-row"><div class="phase-num">🌙</div><div class="phase-txt"><b>ЗАМИНКА</b> — лёгкий стретчинг и снижение пульса после тренировки</div></div>
     </div>
     <button id="start-btn">Начать →</button>
   </div>
@@ -230,6 +249,7 @@
   <!-- ===================== ROUTINES (home) ===================== -->
   <div class="screen" id="screen-routines">
     <div class="topbar"><h1>Блоки</h1></div>
+    <button class="random-btn" id="random-block-btn">🎲 Случайный блок</button>
     <div class="routine-list" id="routine-list"></div>
   </div>
 
@@ -296,7 +316,7 @@
   <!-- ===================== TIMER MODAL ===================== -->
   <div class="modal-overlay" id="timer-modal">
     <div class="modal-sheet">
-      <div class="close-row"><button onclick="closeTimer()">✕</button></div>
+      <div class="close-row"><button id="voice-toggle-btn" onclick="toggleVoice()" style="margin-right:8px;">🔊</button><button onclick="closeTimer()">✕</button></div>
       <div id="timer-name"></div>
       <div id="timer-phase"></div>
       <div id="timer-display">00:00</div>
@@ -335,10 +355,19 @@ const EXERCISES = {
   wallAngels:{name:"Wall angels", purpose:"Прямой антидот круглым плечам: учит держать плечи разведёнными, не поднимая их к ушам.", howto:"Спиной и поясницей плотно к стене, руки в форме буквы «W», скользить руками вверх-вниз вдоль стены, не отрывая поясницу и запястья от стены. 3 подхода по 10 повторений.", video:null},
   facePulls:{name:"Face pulls резинкой", purpose:"Укрепляет заднюю дельту и мышцы между лопаток — именно то, что обычно ослаблено при круглой осанке.", howto:"Резинка на уровне груди, тянуть к лицу, разводя локти в стороны и сводя лопатки. 3 подхода по 15 повторений.", video:null},
   crossCrawl:{name:"Cross-crawl (перекрёстные касания)", purpose:"Разогревает межполушарную координацию перед разучиванием новой связки.", howto:"Стоя или лёжа, касаться правым локтем левого колена и наоборот, в среднем темпе. 20 повторений.", video:null},
-  reactionClap:{name:"Реакция на хлопок / цвет", purpose:"Тренирует скорость реакции, нужную для точного синхрона в группе.", howto:"Партнёр внезапно хлопает или называет цвет/цифру — нужно мгновенно сменить позу или направление движения. 8-10 повторений в разном темпе.", video:null},
+  rhythmicClaps:{name:"Ритмические хлопки со сменой темпа", purpose:"Тренирует скорость реакции и слуховое внимание самостоятельно, без партнёра — переключение по сигналу таймера работает не хуже команды человека.", howto:"Хлопать в ладоши в медленном темпе, а по сигналу таймера (звуковой бип) мгновенно переключиться на быстрый темп и обратно. Можно закрыть глаза для концентрации на слухе.", video:null},
   balanceEyesClosed:{name:"Баланс на одной ноге с закрытыми глазами", purpose:"Убирает зрительную «подстраховку» и заставляет работать проприоцепцию — чистые позы без визуальной доводки.", howto:"Встать на одну ногу, закрыть глаза, удерживать баланс. 20-30 сек на каждую ногу.", video:null},
-  countBackward:{name:"Счёт в обратном порядке во время связки", purpose:"Разделяет «думающий» и «двигательный» мозг — именно то, что нужно при постоянном контроле каждого движения.", howto:"Выполнять уже разученную связку, одновременно вслух считая в обратном порядке, например от 30.", video:null},
-  ladderRhythm:{name:"Zigzag/ladder работа ног со сменой ритма", purpose:"Развивает адаптивность к неожиданной смене темпа — то, что и есть в кей-поп хореографии.", howto:"Работа ног по координационной лестнице (или расчерченным клеткам на полу) со сменой ритма, например 2-2-1 вместо ровного счёта. 2-3 прохода.", video:null}
+  crossMarchDualTask:{name:"Марш с перекрёстным касанием и счётом", purpose:"Разделяет «думающий» и «двигательный» мозг — именно то, что нужно при постоянном контроле каждого движения. В отличие от простого счёта, здесь есть конкретное движение, которое можно выполнить в одиночку без разученной связки.", howto:"Марш на месте, высоко поднимая колено к противоположному локтю (перекрёстно). Одновременно вслух считать в обратном порядке от 30 или называть случайные слова. Сначала в среднем темпе, затем ускориться.", video:null},
+  ladderRhythm:{name:"Zigzag/ladder работа ног со сменой ритма", purpose:"Развивает адаптивность к неожиданной смене темпа — то, что и есть в кей-поп хореографии.", howto:"Работа ног по координационной лестнице (или расчерченным клеткам на полу) со сменой ритма, например 2-2-1 вместо ровного счёта. 2-3 прохода.", video:null},
+  jointCircles:{name:"Суставная разминка сверху вниз", purpose:"Готовит суставы к нагрузке и снижает риск травмы в начале тренировки.", howto:"По 8-10 круговых движений на каждый сустав по очереди: шея, плечи, кисти, таз, колени, стопы.", video:null},
+  lightJog:{name:"Лёгкий бег или марш на месте", purpose:"Разгоняет кровоток и поднимает температуру мышц перед основной нагрузкой.", howto:"Спокойный темп, дыхание свободное, без задержек.", video:null},
+  dynamicLegSwings:{name:"Махи ногами вперёд-назад и в стороны", purpose:"Динамически готовит бёдра и заднюю поверхность ног к амплитудным движениям хореографии.", howto:"Держась за опору, махать прямой ногой вперёд-назад, затем в сторону. 10 махов в каждом направлении на каждую ногу.", video:null},
+  armCirclesWarmup:{name:"Круги руками", purpose:"Разогревает плечевой пояс перед репетицией.", howto:"Прямые руки в стороны, крутить круги вперёд, затем назад, постепенно увеличивая амплитуду.", video:null},
+  dynamicLungeRotation:{name:"Выпады с ротацией корпуса", purpose:"Комплексно разогревает ноги, ТБС и грудной отдел в динамике перед нагрузкой.", howto:"Шаг в выпад, корпус ротируется в сторону передней ноги, затем вернуться и повторить на другую сторону.", video:null},
+  slowWalk:{name:"Спокойная ходьба или марш на месте", purpose:"Плавно снижает пульс после интенсивной нагрузки вместо резкой остановки.", howto:"Спокойный темп 1-2 минуты, дыхание ровное, глубокое.", video:null},
+  staticQuadStretch:{name:"Статическая растяжка передней поверхности бедра", purpose:"Возвращает мышце нормальную длину после нагрузки, когда организм уже спокоен — в отличие от PNF, здесь без фазы напряжения.", howto:"Стоя, подтянуть пятку к ягодице, колени вместе, таз не отклонять назад. Держать без пружинящих движений.", video:null},
+  staticHamstringStretch:{name:"Статическая растяжка задней поверхности бедра", purpose:"Снимает остаточное напряжение задней поверхности бедра после прыжков и глубоких приседов.", howto:"Прямая нога на невысокой опоре, мягкий наклон корпуса к ноге с прямой спиной, без рывков.", video:null},
+  staticCalfStretch:{name:"Статическая растяжка икроножной мышцы", purpose:"Расслабляет икры после нагрузки на голеностоп и прыжковой работы.", howto:"Выпад к стене, задняя нога прямая, пятка на полу, мягко подать таз вперёд.", video:null}
 };
 
 /* =========================================================
@@ -363,7 +392,7 @@ function videoAreaHtml(video){
    DATA: 5 routines
    ex(id, meta, timer?) — timer: {rounds, phases:[{label,sec}]}
 ========================================================= */
-function ex(id, meta, timer){ return {id, meta, timer: timer||null}; }
+function ex(id, meta, timer, voice){ return {id, meta, timer: timer||null, voice: !!voice}; }
 function holdTimer(rounds, phases){ return {rounds, phases}; }
 function restTimer(rounds, restSec){ return {rounds, phases:[{label:"Отдых", sec:restSec}]}; }
 
@@ -371,15 +400,15 @@ const ROUTINES = [
   {
     id:"relax", icon:"😌", title:"Расслабление",
     short:"Снять зажатость, разгрузить нервную систему",
-    tip:"Зажатость чаще идёт не от мышц, а от нервной системы в режиме постоянного контроля. Делай этот блок вечером или сразу после насыщенного дня/семинара.",
+    tip:"Зажатость чаще идёт не от мышц, а от нервной системы в режиме постоянного контроля. Делай этот блок вечером или сразу после насыщенного дня/семинара. ПНФ — проприоцептивная нейромышечная фасилитация: сначала напрягаешь мышцу, затем расслабляешь её, чтобы углубить растяжение сильнее, чем при обычной статике.",
     exercises:[
-      ex("breathing478","6 циклов, сидя или лёжа с закрытыми глазами", holdTimer(6,[{label:"Вдох",sec:4},{label:"Задержка",sec:7},{label:"Выдох",sec:8}])),
-      ex("pnfQuad","3 цикла на каждую ногу: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}])),
-      ex("pnfShoulder","3 цикла на каждую сторону: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}])),
-      ex("pnfNeck","2 цикла на каждую сторону, без резких движений: 5 сек напряжение → 15 сек растяжение", holdTimer(2,[{label:"Напряжение",sec:5},{label:"Растяжение",sec:15}])),
+      ex("breathing478","6 циклов, сидя или лёжа с закрытыми глазами", holdTimer(6,[{label:"Вдох",sec:4},{label:"Задержка",sec:7},{label:"Выдох",sec:8}]), true),
+      ex("pnfQuad","3 цикла на каждую ногу: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}]), true),
+      ex("pnfShoulder","3 цикла на каждую сторону: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}]), true),
+      ex("pnfNeck","2 цикла на каждую сторону, без резких движений: 5 сек напряжение → 15 сек растяжение", holdTimer(2,[{label:"Напряжение",sec:5},{label:"Растяжение",sec:15}]), true),
       ex("foamRollLegs","по 60 сек на зону: икра лев./прав., бедро переднее лев./прав.", holdTimer(4,[{label:"Прокатка",sec:60}])),
       ex("foamRollBack","90 сек, медленно раскачиваясь", holdTimer(1,[{label:"Прокатка",sec:90}])),
-      ex("pmr","7 зон тела по очереди: 5 сек напряжение → 10 сек отпустить", holdTimer(7,[{label:"Напряжение",sec:5},{label:"Отпустить",sec:10}]))
+      ex("pmr","7 зон тела по очереди: 5 сек напряжение → 10 сек отпустить", holdTimer(7,[{label:"Напряжение",sec:5},{label:"Отпустить",sec:10}]), true)
     ]
   },
   {
@@ -422,19 +451,45 @@ const ROUTINES = [
     tip:"Это то, что отличает «чистого» танцора — скорость нервной передачи между полушариями и телом, а не только гибкость. Хорошо встраивается в разминку перед разучиванием новой связки.",
     exercises:[
       ex("crossCrawl","20 повторений", holdTimer(1,[{label:"Выполнение",sec:40}])),
-      ex("reactionClap","8-10 повторений в разном темпе, нужен партнёр"),
+      ex("rhythmicClaps","3 цикла медленно-быстро, самостоятельно, партнёр не нужен", holdTimer(3,[{label:"Медленно (1 хлопок/2 сек)",sec:10},{label:"Быстро (2 хлопка/сек)",sec:10}])),
       ex("balanceEyesClosed","20-30 сек на каждую ногу", holdTimer(2,[{label:"Баланс",sec:25}])),
-      ex("countBackward","1 связка целиком, считая вслух от 30 назад"),
+      ex("crossMarchDualTask","45 сек в среднем темпе, 30 сек в быстром", holdTimer(2,[{label:"Средний темп + счёт",sec:45},{label:"Быстрый темп + счёт",sec:30}])),
       ex("ladderRhythm","2-3 прохода, ритм 2-2-1 вместо ровного счёта")
+    ]
+  },
+  {
+    id:"warmup", icon:"🔥", title:"Разминка",
+    short:"Общая суставная разминка перед тренировкой (5-7 мин)",
+    tip:"Делай перед каждой тренировкой или репетицией — холодные суставы и мышцы повышают риск травмы при первых же резких движениях.",
+    exercises:[
+      ex("jointCircles","по 8-10 движений на каждый сустав", holdTimer(1,[{label:"Суставная разминка",sec:90}])),
+      ex("lightJog","1-2 минуты в спокойном темпе", holdTimer(1,[{label:"Бег/марш на месте",sec:90}])),
+      ex("dynamicLegSwings","10 махов в каждом направлении на каждую ногу"),
+      ex("armCirclesWarmup","10 кругов в каждую сторону"),
+      ex("dynamicLungeRotation","6-8 повторений на сторону")
+    ]
+  },
+  {
+    id:"cooldown", icon:"🌙", title:"Заминка",
+    short:"Лёгкий стретчинг и снижение пульса после тренировки (5-7 мин)",
+    tip:"Делай сразу после тренировки или репетиции — помогает мышцам восстанавливаться быстрее, чем резкая остановка без заминки.",
+    exercises:[
+      ex("slowWalk","1-2 минуты, дыхание ровное", holdTimer(1,[{label:"Спокойная ходьба",sec:90}])),
+      ex("staticQuadStretch","20-30 сек на каждую ногу", holdTimer(2,[{label:"Растяжка",sec:25}])),
+      ex("staticHamstringStretch","20-30 сек на каждую ногу", holdTimer(2,[{label:"Растяжка",sec:25}])),
+      ex("staticCalfStretch","20-30 сек на каждую ногу", holdTimer(2,[{label:"Растяжка",sec:25}])),
+      ex("breathing478","3 цикла, чтобы снизить пульс перед следующей активностью", holdTimer(3,[{label:"Вдох",sec:4},{label:"Задержка",sec:7},{label:"Выдох",sec:8}]), true)
     ]
   }
 ];
 
 const GUIDE_TIMING = [
+  {period:"Разминка", text:"Перед каждой тренировкой или репетицией, без исключений."},
   {period:"Расслабление", text:"Вечером после каждого интенсивного дня/семинара. В обычном режиме — минимум через день."},
   {period:"ТБС и голеностоп", text:"3-4 раза в неделю, лучше всего как часть разминки перед тренировкой или репетицией."},
   {period:"Осанка", text:"Каждый день понемногу (5-7 минут) — тут регулярность важнее длительности одного подхода."},
-  {period:"Нейроупражнения", text:"Не нужен отдельный день — встраивай в разминку перед разучиванием новой хореографии."}
+  {period:"Нейроупражнения", text:"Не нужен отдельный день — встраивай в разминку перед разучиванием новой хореографии."},
+  {period:"Заминка", text:"Сразу после каждой тренировки или репетиции, без исключений."}
 ];
 const GUIDE_WHY = [
   "Зажатость у танцоров чаще идёт от нервной системы в режиме постоянного контроля (техника, оценка, синхрон с группой), а не только от мышц — поэтому в блоке «Расслабление» упор на дыхание и PNF, а не только на статическую растяжку.",
@@ -454,6 +509,7 @@ const GUIDE_DOCTOR = [
 ========================================================= */
 const STORAGE_KEY = "dancer_reset_progress_v1";
 let state = loadState();
+if(state.voiceEnabled === undefined) state.voiceEnabled = true;
 let currentRoutineIdx = state.currentRoutine || 0;
 
 function loadState(){
@@ -461,7 +517,7 @@ function loadState(){
     const raw = localStorage.getItem(STORAGE_KEY);
     if(raw) return JSON.parse(raw);
   }catch(e){}
-  return {started:false, currentRoutine:0, checks:{}};
+  return {started:false, currentRoutine:0, checks:{}, voiceEnabled:true};
 }
 function saveState(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -510,6 +566,15 @@ document.querySelectorAll(".bottom-nav button").forEach(btn=>{
     if(tab==="about"){ renderAbout(); showScreen("screen-about"); }
     if(tab==="guide"){ renderGuide(); showScreen("screen-guide"); }
   });
+});
+
+document.getElementById("random-block-btn").addEventListener("click", ()=>{
+  const idx = Math.floor(Math.random()*ROUTINES.length);
+  currentRoutineIdx = idx;
+  state.currentRoutine = idx;
+  saveState();
+  renderRoutine(idx);
+  showScreen("screen-routine");
 });
 
 document.getElementById("routine-back").addEventListener("click", ()=>{
@@ -613,7 +678,7 @@ function renderRoutine(idx){
       const timerBtn = document.createElement("button");
       timerBtn.className = "timer-btn";
       timerBtn.textContent = "⏱ Таймер";
-      timerBtn.addEventListener("click", ()=> openTimer(info.name, item.timer));
+      timerBtn.addEventListener("click", ()=> openTimer(info.name, item.timer, item.voice));
       actions.appendChild(timerBtn);
     }
 
@@ -717,7 +782,25 @@ function beep(freq, dur){
   }catch(e){}
 }
 
-function openTimer(name, cfg){
+function speak(text){
+  if(!state.voiceEnabled) return;
+  try{
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ru-RU";
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function toggleVoice(){
+  state.voiceEnabled = !state.voiceEnabled;
+  saveState();
+  document.getElementById("voice-toggle-btn").textContent = state.voiceEnabled ? "🔊" : "🔇";
+  if(!state.voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function openTimer(name, cfg, voice){
   clearTimerInterval();
   timerState = {
     name,
@@ -727,9 +810,12 @@ function openTimer(name, cfg){
     phaseIdx: 0,
     remaining: cfg.phases[0].sec,
     running: false,
-    intervalId: null
+    intervalId: null,
+    voice: !!voice
   };
   document.getElementById("timer-name").textContent = name;
+  document.getElementById("voice-toggle-btn").textContent = state.voiceEnabled ? "🔊" : "🔇";
+  document.getElementById("voice-toggle-btn").style.display = voice ? "inline-block" : "none";
   updateTimerUI();
   document.getElementById("timer-start").textContent = "Старт";
   document.getElementById("timer-modal").classList.add("active");
@@ -744,6 +830,7 @@ function clearTimerInterval(){
     timerState.intervalId = null;
   }
   if(timerState) timerState.running = false;
+  try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
 }
 function fmt(sec){
   const m = Math.floor(sec/60);
@@ -765,6 +852,7 @@ function timerToggle(){
   } else {
     timerState.running = true;
     document.getElementById("timer-start").textContent = "Пауза";
+    if(timerState.voice) speak(timerState.phases[timerState.phaseIdx].label);
     timerState.intervalId = setInterval(timerTick, 1000);
   }
 }
@@ -794,6 +882,7 @@ function advanceTimer(){
     t.phaseIdx++;
     t.remaining = t.phases[t.phaseIdx].sec;
     updateTimerUI();
+    if(t.voice) speak(t.phases[t.phaseIdx].label);
     return;
   }
   if(t.round < t.rounds){
@@ -801,17 +890,20 @@ function advanceTimer(){
     t.phaseIdx = 0;
     t.remaining = t.phases[0].sec;
     updateTimerUI();
+    if(t.voice) speak(t.phases[0].label);
     return;
   }
   finishTimer();
 }
 function finishTimer(){
+  const voice = timerState && timerState.voice;
   clearTimerInterval();
   beep(880,0.15);
   setTimeout(()=>beep(1046,0.2), 180);
   document.getElementById("timer-phase").textContent = "Готово! 🎉";
   document.getElementById("timer-display").textContent = "00:00";
   document.getElementById("timer-start").textContent = "Старт";
+  if(voice) speak("Готово");
 }
 
 /* =========================================================
