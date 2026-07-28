@@ -79,19 +79,17 @@
     display:flex; gap:14px; align-items:center; cursor:pointer; position:relative;
   }
   .routine-card.done{border-color:var(--good);}
-  .routine-card .r-icon{font-size:28px; flex-shrink:0;}
+  .routine-card .r-icon{
+    font-size:14px; font-weight:800; color:var(--accent); flex-shrink:0;
+    width:42px; height:42px; border-radius:12px; background:var(--card2);
+    display:flex; align-items:center; justify-content:center;
+  }
   .routine-card .r-body{flex:1; min-width:0;}
   .routine-card .r-title{font-size:15.5px; font-weight:700;}
   .routine-card .r-desc{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.4;}
   .routine-card .r-progress{font-size:11px; color:var(--accent); margin-top:8px; font-weight:600;}
   .routine-card .r-chev{font-size:18px; color:var(--muted); flex-shrink:0;}
   .routine-card:active{opacity:.75;}
-
-  .random-btn{
-    margin:14px 18px 0; padding:12px; border-radius:12px; border:1px dashed var(--accent-dim);
-    background:none; color:var(--accent); font-size:13.5px; font-weight:600; cursor:pointer; text-align:center; width:calc(100% - 36px);
-  }
-  .random-btn:active{opacity:.7;}
 
   .stats-bar{display:flex; gap:10px; padding:14px 18px 0;}
   .stat-tile{flex:1; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 8px; text-align:center;}
@@ -149,6 +147,8 @@
     background:var(--card2); color:var(--text); cursor:pointer;
   }
   .ex-actions button.timer-btn{color:var(--accent); border-color:var(--accent-dim);}
+  .ex-section-title{font-size:11.5px; font-weight:800; color:var(--accent); letter-spacing:.4px; text-transform:uppercase; margin:14px 2px 6px;}
+  .ex-section-title:first-child{margin-top:2px;}
 
   /* ---------- About / Guide screens ---------- */
   .about-list{padding:12px 18px 20px; display:flex; flex-direction:column; gap:10px;}
@@ -239,24 +239,23 @@
   <div class="screen active" id="screen-welcome">
     <div class="logo">RESET</div>
     <div class="logo-sub">мобильность и расслабление для танцора</div>
-    <p>Семь готовых блоков под конкретные задачи: разогреться перед тренировкой, снять зажатость, открыть тазобедренный сустав и голеностоп, разгрузить шею/плечи, прокачать нейромышечную координацию и грамотно остыть после нагрузки. Не привязано к неделям — бери нужный блок, когда он нужен, или жми «Случайный блок».</p>
+    <p>Одна неделя (Пн–Вс), которая повторяется каждую неделю. Разминка и заминка встроены в тренировочные дни, расслабление сконцентрировано на вечер вторника и на восстановительную субботу, воскресенье — полный отдых.</p>
     <div class="phases">
-      <div class="phase-row"><div class="phase-num">🔥</div><div class="phase-txt"><b>РАЗМИНКА</b> — общая суставная разминка перед тренировкой</div></div>
-      <div class="phase-row"><div class="phase-num">😌</div><div class="phase-txt"><b>РАССЛАБЛЕНИЕ</b> — снять зажатость, разгрузить нервную систему</div></div>
-      <div class="phase-row"><div class="phase-num">🦵</div><div class="phase-txt"><b>ПОДВИЖНОСТЬ ТБС</b> — глубокие приседы и изоляции бедра без компенсации в пояснице</div></div>
-      <div class="phase-row"><div class="phase-num">🦶</div><div class="phase-txt"><b>ГОЛЕНОСТОП</b> — амплитуда и стабильность для releve и приземлений</div></div>
-      <div class="phase-row"><div class="phase-num">🧍</div><div class="phase-txt"><b>ОСАНКА</b> — разгрузить шею и грудной отдел</div></div>
-      <div class="phase-row"><div class="phase-num">🧠</div><div class="phase-txt"><b>НЕЙРОУПРАЖНЕНИЯ</b> — координация и скорость реакции</div></div>
-      <div class="phase-row"><div class="phase-num">🌙</div><div class="phase-txt"><b>ЗАМИНКА</b> — лёгкий стретчинг и снижение пульса после тренировки</div></div>
+      <div class="phase-row"><div class="phase-num">Пн</div><div class="phase-txt"><b>ТБС</b> — тренировочный день, разминка + заминка обязательны</div></div>
+      <div class="phase-row"><div class="phase-num">Вт</div><div class="phase-txt"><b>ГОЛЕНОСТОП</b> — днём, вечером полный блок расслабления</div></div>
+      <div class="phase-row"><div class="phase-num">Ср</div><div class="phase-txt"><b>НЕЙРО + ТБС</b> — перед разучиванием новой хореографии</div></div>
+      <div class="phase-row"><div class="phase-num">Чт</div><div class="phase-txt"><b>ГОЛЕНОСТОП + ОСАНКА</b> — полный блок осанки целиком</div></div>
+      <div class="phase-row"><div class="phase-num">Пт</div><div class="phase-txt"><b>ВСЁ ВМЕСТЕ</b> — самый насыщенный день перед выходными</div></div>
+      <div class="phase-row"><div class="phase-num">Сб</div><div class="phase-txt"><b>ВОССТАНОВЛЕНИЕ</b> — без тренировки, только расслабление</div></div>
+      <div class="phase-row"><div class="phase-num">Вс</div><div class="phase-txt"><b>ОТДЫХ</b> — максимум пара коротких упражнений</div></div>
     </div>
     <button id="start-btn">Начать →</button>
   </div>
 
   <!-- ===================== ROUTINES (home) ===================== -->
   <div class="screen" id="screen-routines">
-    <div class="topbar"><h1>Блоки</h1></div>
+    <div class="topbar"><h1>Программа</h1></div>
     <div class="stats-bar" id="stats-bar"></div>
-    <button class="random-btn" id="random-block-btn">🎲 Случайный блок</button>
     <div class="routine-list" id="routine-list"></div>
   </div>
 
@@ -290,7 +289,7 @@
   <div class="screen" id="screen-guide">
     <div class="topbar"><h1>💡 Гайд</h1></div>
 
-    <div class="guide-section-title">КАК ЧАСТО ДЕЛАТЬ КАЖДЫЙ БЛОК</div>
+    <div class="guide-section-title">КАК УСТРОЕНА НЕДЕЛЯ</div>
     <div class="guide-list" id="guide-timing"></div>
 
     <div class="guide-section-title">ПОЧЕМУ ТАК</div>
@@ -302,7 +301,7 @@
 
   <!-- ===================== BOTTOM NAV ===================== -->
   <div class="bottom-nav" id="bottom-nav" style="display:none;">
-    <button data-tab="routines"><span class="ic">📋</span>Блоки</button>
+    <button data-tab="routines"><span class="ic">📅</span>Программа</button>
     <button data-tab="about"><span class="ic">📖</span>Упражнения</button>
     <button data-tab="guide"><span class="ic">💡</span>Гайд</button>
   </div>
@@ -402,101 +401,176 @@ function videoAreaHtml(video){
 function ex(id, meta, timer, voice){ return {id, meta, timer: timer||null, voice: !!voice}; }
 function holdTimer(rounds, phases){ return {rounds, phases}; }
 function restTimer(rounds, restSec){ return {rounds, phases:[{label:"Отдых", sec:restSec}]}; }
+function group(label, items){ return {label, items}; }
+function dayTotalExercises(day){ return day.exercises.reduce((sum,g)=> sum+g.items.length, 0); }
+
+const WARMUP_GROUP = ()=> group("🔥 РАЗМИНКА", [
+  ex("jointCircles","по 8-10 движений на каждый сустав", holdTimer(1,[{label:"Суставная разминка",sec:90}])),
+  ex("lightJog","1-2 минуты в спокойном темпе", holdTimer(1,[{label:"Бег/марш на месте",sec:90}])),
+  ex("dynamicLegSwings","10 махов в каждом направлении на каждую ногу"),
+  ex("armCirclesWarmup","10 кругов в каждую сторону"),
+  ex("dynamicLungeRotation","6-8 повторений на сторону")
+]);
+const COOLDOWN_GROUP = ()=> group("🌙 ЗАМИНКА", [
+  ex("slowWalk","1-2 минуты, дыхание ровное", holdTimer(1,[{label:"Спокойная ходьба",sec:90}])),
+  ex("staticQuadStretch","20-30 сек на каждую ногу", holdTimer(2,[{label:"Растяжка",sec:25}])),
+  ex("staticHamstringStretch","20-30 сек на каждую ногу", holdTimer(2,[{label:"Растяжка",sec:25}])),
+  ex("staticCalfStretch","20-30 сек на каждую ногу", holdTimer(2,[{label:"Растяжка",sec:25}]))
+]);
+const HIP_GROUP = (label)=> group(label, [
+  ex("hip9090","8-10 повторений, без помощи руками, спина прямая"),
+  ex("cossackSquat","8 повторений на сторону, задержка внизу 2-3 сек", holdTimer(8,[{label:"Присед + пауза",sec:3}])),
+  ex("worldsGreatestStretch","5 повторений на сторону"),
+  ex("clamshellCircles","10 кругов в каждую сторону на каждой ноге")
+]);
+const ANKLE_GROUP = (label)=> group(label, [
+  ex("kneeToWall","10 повторений на каждую ногу"),
+  ex("ankleAlphabet","по одному разу каждой ногой", holdTimer(2,[{label:"Алфавит стопой",sec:45}])),
+  ex("eccentricCalfRaise","3 подхода × 12 повторений, опускание 4 сек", restTimer(3,45)),
+  ex("bandAnkle","3 подхода × 15 повторений в каждую сторону", restTimer(3,45))
+]);
+const POSTURE_SHORT_GROUP = (label)=> group(label, [
+  ex("catCowThoracic","10 медленных повторений"),
+  ex("wallAngels","3 подхода × 10 повторений", restTimer(3,45))
+]);
+const POSTURE_FULL_GROUP = (label)=> group(label, [
+  ex("catCowThoracic","10 медленных повторений"),
+  ex("threadNeedle","8 повторений на сторону"),
+  ex("wallAngels","3 подхода × 10 повторений", restTimer(3,45)),
+  ex("facePulls","3 подхода × 15 повторений", restTimer(3,45))
+]);
+const RELAX_FULL_GROUP = (label)=> group(label, [
+  ex("breathing478","6 циклов, сидя или лёжа с закрытыми глазами", holdTimer(6,[{label:"Вдох",sec:4},{label:"Задержка",sec:7},{label:"Выдох",sec:8}]), true),
+  ex("pnfQuad","3 цикла на каждую ногу: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}]), true),
+  ex("pnfShoulder","3 цикла на каждую сторону: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}]), true),
+  ex("pnfNeck","2 цикла на каждую сторону: 5 сек напряжение → 15 сек растяжение", holdTimer(2,[{label:"Напряжение",sec:5},{label:"Растяжение",sec:15}]), true),
+  ex("foamRollLegs","по 60 сек на зону: икра лев./прав., бедро переднее лев./прав.", holdTimer(4,[{label:"Прокатка",sec:60}])),
+  ex("foamRollBack","90 сек, медленно раскачиваясь", holdTimer(1,[{label:"Прокатка",sec:90}])),
+  ex("pmr","7 зон тела по очереди: 5 сек напряжение → 10 сек отпустить", holdTimer(7,[{label:"Напряжение",sec:5},{label:"Отпустить",sec:10}]), true)
+]);
+const NEURO_FULL_GROUP = (label)=> group(label, [
+  ex("crossCrawl","20 повторений", holdTimer(1,[{label:"Выполнение",sec:40}])),
+  ex("rhythmicClaps","3 цикла медленно-быстро", holdTimer(3,[{label:"Медленно (1 хлопок/2 сек)",sec:10},{label:"Быстро (2 хлопка/сек)",sec:10}])),
+  ex("balanceEyesClosed","20-30 сек на каждую ногу", holdTimer(2,[{label:"Баланс",sec:25}])),
+  ex("crossMarchDualTask","45 сек в среднем темпе, 30 сек в быстром", holdTimer(2,[{label:"Средний темп + счёт",sec:45},{label:"Быстрый темп + счёт",sec:30}])),
+  ex("ladderRhythm","2-3 прохода, ритм 2-2-1 вместо ровного счёта")
+]);
 
 const ROUTINES = [
   {
-    id:"warmup", icon:"🔥", title:"Разминка",
-    short:"Общая суставная разминка перед тренировкой (5-7 мин)",
-    tip:"Делай перед каждой тренировкой или репетицией — холодные суставы и мышцы повышают риск травмы при первых же резких движениях.",
+    id:"mon", icon:"Пн", title:"Понедельник",
+    short:"Тренировочный день · акцент на ТБС",
+    tip:"Активный тренировочный день с акцентом на подвижность ТБС. Разминка и заминка — обязательная часть, а не опция.",
     exercises:[
-      ex("jointCircles","по 8-10 движений на каждый сустав", holdTimer(1,[{label:"Суставная разминка",sec:90}])),
-      ex("lightJog","1-2 минуты в спокойном темпе", holdTimer(1,[{label:"Бег/марш на месте",sec:90}])),
-      ex("dynamicLegSwings","10 махов в каждом направлении на каждую ногу"),
-      ex("armCirclesWarmup","10 кругов в каждую сторону"),
-      ex("dynamicLungeRotation","6-8 повторений на сторону")
+      WARMUP_GROUP(),
+      group("🧠 НЕЙРО (в разминке)", [
+        ex("crossCrawl","20 повторений", holdTimer(1,[{label:"Выполнение",sec:40}])),
+        ex("rhythmicClaps","3 цикла медленно-быстро", holdTimer(3,[{label:"Медленно (1 хлопок/2 сек)",sec:10},{label:"Быстро (2 хлопка/сек)",sec:10}]))
+      ]),
+      HIP_GROUP("🦵 ТБС"),
+      POSTURE_SHORT_GROUP("🧍 ОСАНКА (коротко)"),
+      COOLDOWN_GROUP()
     ]
   },
   {
-    id:"relax", icon:"😌", title:"Расслабление",
-    short:"Снять зажатость, разгрузить нервную систему",
-    tip:"Зажатость чаще идёт не от мышц, а от нервной системы в режиме постоянного контроля. Делай этот блок вечером или сразу после насыщенного дня/семинара. ПНФ — проприоцептивная нейромышечная фасилитация: сначала напрягаешь мышцу, затем расслабляешь её, чтобы углубить растяжение сильнее, чем при обычной статике.",
+    id:"tue", icon:"Вт", title:"Вторник",
+    short:"Голеностоп днём · расслабление вечером",
+    tip:"Днём — акцент на голеностоп, вечером — полный блок расслабления, чтобы снять зажатость после дня.",
     exercises:[
-      ex("breathing478","6 циклов, сидя или лёжа с закрытыми глазами", holdTimer(6,[{label:"Вдох",sec:4},{label:"Задержка",sec:7},{label:"Выдох",sec:8}]), true),
-      ex("pnfQuad","3 цикла на каждую ногу: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}]), true),
-      ex("pnfShoulder","3 цикла на каждую сторону: 6 сек напряжение → 20 сек растяжение", holdTimer(3,[{label:"Напряжение",sec:6},{label:"Растяжение",sec:20}]), true),
-      ex("pnfNeck","2 цикла на каждую сторону, без резких движений: 5 сек напряжение → 15 сек растяжение", holdTimer(2,[{label:"Напряжение",sec:5},{label:"Растяжение",sec:15}]), true),
-      ex("foamRollLegs","по 60 сек на зону: икра лев./прав., бедро переднее лев./прав.", holdTimer(4,[{label:"Прокатка",sec:60}])),
-      ex("foamRollBack","90 сек, медленно раскачиваясь", holdTimer(1,[{label:"Прокатка",sec:90}])),
-      ex("pmr","7 зон тела по очереди: 5 сек напряжение → 10 сек отпустить", holdTimer(7,[{label:"Напряжение",sec:5},{label:"Отпустить",sec:10}]), true)
+      WARMUP_GROUP(),
+      ANKLE_GROUP("🦶 ГОЛЕНОСТОП"),
+      group("🧍 ОСАНКА (коротко)", [
+        ex("threadNeedle","8 повторений на сторону"),
+        ex("facePulls","3 подхода × 15 повторений", restTimer(3,45))
+      ]),
+      COOLDOWN_GROUP(),
+      RELAX_FULL_GROUP("😌 РАССЛАБЛЕНИЕ (вечером)")
     ]
   },
   {
-    id:"hip", icon:"🦵", title:"Подвижность ТБС",
-    short:"Глубокие приседы и изоляции бедра без ухода в поясницу",
-    tip:"Кей-поп требует и глубоких приседов, и резких изоляций бедра — без подвижности ТБС нагрузка компенсируется в пояснице.",
+    id:"wed", icon:"Ср", title:"Среда",
+    short:"Нейроупражнения + ТБС",
+    tip:"Основной акцент на нейроупражнения перед разучиванием новой хореографии, плюс поддержка подвижности ТБС.",
     exercises:[
-      ex("hip9090","8-10 повторений, без помощи руками, спина прямая"),
-      ex("cossackSquat","8 повторений на сторону, задержка внизу 2-3 сек", holdTimer(8,[{label:"Присед + пауза",sec:3}])),
-      ex("worldsGreatestStretch","5 повторений на сторону"),
-      ex("clamshellCircles","10 кругов в каждую сторону на каждой ноге, медленно и подконтрольно")
+      WARMUP_GROUP(),
+      group("🧠 НЕЙРОУПРАЖНЕНИЯ", [
+        ex("balanceEyesClosed","20-30 сек на каждую ногу", holdTimer(2,[{label:"Баланс",sec:25}])),
+        ex("crossMarchDualTask","45 сек в среднем темпе, 30 сек в быстром", holdTimer(2,[{label:"Средний темп + счёт",sec:45},{label:"Быстрый темп + счёт",sec:30}])),
+        ex("ladderRhythm","2-3 прохода, ритм 2-2-1 вместо ровного счёта")
+      ]),
+      HIP_GROUP("🦵 ТБС"),
+      POSTURE_SHORT_GROUP("🧍 ОСАНКА (коротко)"),
+      COOLDOWN_GROUP()
     ]
   },
   {
-    id:"ankle", icon:"🦶", title:"Подвижность голеностопа",
-    short:"Амплитуда и стабильность для releve и приземлений",
-    tip:"Важно для releve, приземлений и резких смен опоры — особенно после долгого сидения на семинарах.",
+    id:"thu", icon:"Чт", title:"Четверг",
+    short:"Голеностоп + полная осанка",
+    tip:"Сегодня — полный блок осанки целиком (все 4 упражнения), а не короткая доза — раз в неделю такой акцент оправдан.",
     exercises:[
-      ex("kneeToWall","10 повторений на каждую ногу"),
-      ex("ankleAlphabet","по одному разу каждой ногой", holdTimer(2,[{label:"Алфавит стопой",sec:45}])),
-      ex("eccentricCalfRaise","3 подхода × 12 повторений, опускание 4 сек", restTimer(3,45)),
-      ex("bandAnkle","3 подхода × 15 повторений в каждую сторону", restTimer(3,45))
+      WARMUP_GROUP(),
+      ANKLE_GROUP("🦶 ГОЛЕНОСТОП"),
+      POSTURE_FULL_GROUP("🧍 ОСАНКА (полная)"),
+      COOLDOWN_GROUP()
     ]
   },
   {
-    id:"posture", icon:"🧍", title:"Осанка и грудной отдел",
-    short:"Разгрузить шею и между лопаток",
-    tip:"В 18 лет это чаще мышечный дисбаланс от многочасовых репетиций и телефона, а не истинный остеохондроз. Делай короткими дозами каждый день — тут важна регулярность, а не длительность.",
+    id:"fri", icon:"Пт", title:"Пятница",
+    short:"Насыщенный день · всё вместе",
+    tip:"Самый насыщенный день недели перед выходными — ТБС, голеностоп и нейроупражнения вместе.",
+    exercises:[
+      WARMUP_GROUP(),
+      HIP_GROUP("🦵 ТБС"),
+      ANKLE_GROUP("🦶 ГОЛЕНОСТОП"),
+      NEURO_FULL_GROUP("🧠 НЕЙРОУПРАЖНЕНИЯ"),
+      POSTURE_SHORT_GROUP("🧍 ОСАНКА (коротко)"),
+      COOLDOWN_GROUP()
+    ]
+  },
+  {
+    id:"sat", icon:"Сб", title:"Суббота",
+    short:"Восстановительный день · расслабление",
+    tip:"Не тренировочный день — сегодня фокус только на восстановление. Полный блок расслабления плюс немного осанки.",
+    exercises:[
+      RELAX_FULL_GROUP("😌 РАССЛАБЛЕНИЕ (полный блок)"),
+      group("🧍 ОСАНКА (коротко)", [
+        ex("threadNeedle","8 повторений на сторону"),
+        ex("facePulls","3 подхода × 15 повторений", restTimer(3,45))
+      ])
+    ]
+  },
+  {
+    id:"sun", icon:"Вс", title:"Воскресенье",
+    short:"День отдыха",
+    tip:"Полный отдых. Если хочется — всего пара коротких упражнений для профилактики, не больше.",
     warn:"⚠ Если боль в шее или между лопаток не проходит, повторяется регулярно или отдаёт в руку — это повод один раз показать её ортопеду/неврологу, чтобы понять точную причину, а не только делать упражнения.",
     exercises:[
-      ex("catCowThoracic","10 медленных повторений"),
-      ex("threadNeedle","8 повторений на сторону"),
-      ex("wallAngels","3 подхода × 10 повторений", restTimer(3,45)),
-      ex("facePulls","3 подхода × 15 повторений", restTimer(3,45))
-    ]
-  },
-  {
-    id:"neuro", icon:"🧠", title:"Нейроупражнения",
-    short:"Координация и скорость реакции",
-    tip:"Это то, что отличает «чистого» танцора — скорость нервной передачи между полушариями и телом, а не только гибкость. Хорошо встраивается в разминку перед разучиванием новой связки.",
-    exercises:[
-      ex("crossCrawl","20 повторений", holdTimer(1,[{label:"Выполнение",sec:40}])),
-      ex("rhythmicClaps","3 цикла медленно-быстро, самостоятельно, партнёр не нужен", holdTimer(3,[{label:"Медленно (1 хлопок/2 сек)",sec:10},{label:"Быстро (2 хлопка/сек)",sec:10}])),
-      ex("balanceEyesClosed","20-30 сек на каждую ногу", holdTimer(2,[{label:"Баланс",sec:25}])),
-      ex("crossMarchDualTask","45 сек в среднем темпе, 30 сек в быстром", holdTimer(2,[{label:"Средний темп + счёт",sec:45},{label:"Быстрый темп + счёт",sec:30}])),
-      ex("ladderRhythm","2-3 прохода, ритм 2-2-1 вместо ровного счёта")
-    ]
-  },
-  {
-    id:"cooldown", icon:"🌙", title:"Заминка",
-    short:"Лёгкий стретчинг и снижение пульса после тренировки (5-7 мин)",
-    tip:"Делай сразу после тренировки или репетиции — помогает мышцам восстанавливаться быстрее, чем резкая остановка без заминки.",
-    exercises:[
-      ex("slowWalk","1-2 минуты, дыхание ровное", holdTimer(1,[{label:"Спокойная ходьба",sec:90}])),
-      ex("staticQuadStretch","20-30 сек на каждую ногу", holdTimer(2,[{label:"Растяжка",sec:25}])),
-      ex("staticHamstringStretch","20-30 сек на каждую ногу", holdTimer(2,[{label:"Растяжка",sec:25}])),
-      ex("staticCalfStretch","20-30 сек на каждую ногу", holdTimer(2,[{label:"Растяжка",sec:25}])),
-      ex("breathing478","3 цикла, чтобы снизить пульс перед следующей активностью", holdTimer(3,[{label:"Вдох",sec:4},{label:"Задержка",sec:7},{label:"Выдох",sec:8}]), true)
+      POSTURE_SHORT_GROUP("🧍 ОСАНКА (коротко)"),
+      group("😌 РАССЛАБЛЕНИЕ (быстро)", [
+        ex("breathing478","6 циклов, чтобы перезагрузиться перед новой неделей", holdTimer(6,[{label:"Вдох",sec:4},{label:"Задержка",sec:7},{label:"Выдох",sec:8}]), true)
+      ])
     ]
   }
 ];
 
+const CATEGORIES = [
+  {icon:"🔥", title:"Разминка", ids:["jointCircles","lightJog","dynamicLegSwings","armCirclesWarmup","dynamicLungeRotation"]},
+  {icon:"😌", title:"Расслабление", ids:["breathing478","pnfQuad","pnfShoulder","pnfNeck","foamRollLegs","foamRollBack","pmr"]},
+  {icon:"🦵", title:"Подвижность ТБС", ids:["hip9090","cossackSquat","worldsGreatestStretch","clamshellCircles"]},
+  {icon:"🦶", title:"Подвижность голеностопа", ids:["kneeToWall","ankleAlphabet","eccentricCalfRaise","bandAnkle"]},
+  {icon:"🧍", title:"Осанка и грудной отдел", ids:["catCowThoracic","threadNeedle","wallAngels","facePulls"]},
+  {icon:"🧠", title:"Нейроупражнения", ids:["crossCrawl","rhythmicClaps","balanceEyesClosed","crossMarchDualTask","ladderRhythm"]},
+  {icon:"🌙", title:"Заминка", ids:["slowWalk","staticQuadStretch","staticHamstringStretch","staticCalfStretch"]}
+];
+
 const GUIDE_TIMING = [
-  {period:"Разминка", text:"Перед каждой тренировкой или репетицией, без исключений."},
-  {period:"Расслабление", text:"Вечером после каждого интенсивного дня/семинара. В обычном режиме — минимум через день."},
-  {period:"ТБС и голеностоп", text:"3-4 раза в неделю, лучше всего как часть разминки перед тренировкой или репетицией."},
-  {period:"Осанка", text:"Каждый день понемногу (5-7 минут) — тут регулярность важнее длительности одного подхода."},
-  {period:"Нейроупражнения", text:"Не нужен отдельный день — встраивай в разминку перед разучиванием новой хореографии."},
-  {period:"Заминка", text:"Сразу после каждой тренировки или репетиции, без исключений."}
+  {period:"Пн", text:"Тренировочный день, акцент на ТБС. Разминка и заминка — обязательная часть дня, не опция."},
+  {period:"Вт", text:"Днём — акцент на голеностоп, вечером — полный блок расслабления."},
+  {period:"Ср", text:"Нейроупражнения перед хореографией, плюс поддержка ТБС."},
+  {period:"Чт", text:"Голеностоп + полный блок осанки целиком (все 4 упражнения)."},
+  {period:"Пт", text:"Самый насыщенный день — ТБС, голеностоп и нейроупражнения вместе перед выходными."},
+  {period:"Сб", text:"Восстановительный день без тренировки — только расслабление и немного осанки."},
+  {period:"Вс", text:"Полный отдых. Максимум 2-3 коротких упражнения для профилактики."}
 ];
 const GUIDE_WHY = [
   "Зажатость у танцоров чаще идёт от нервной системы в режиме постоянного контроля (техника, оценка, синхрон с группой), а не только от мышц — поэтому в блоке «Расслабление» упор на дыхание и PNF, а не только на статическую растяжку.",
@@ -514,7 +588,7 @@ const GUIDE_DOCTOR = [
 /* =========================================================
    STATE
 ========================================================= */
-const STORAGE_KEY = "dancer_reset_progress_v1";
+const STORAGE_KEY = "dancer_reset_progress_v2";
 let state = loadState();
 if(state.voiceEnabled === undefined) state.voiceEnabled = true;
 if(!state.activityDates) state.activityDates = {};
@@ -540,7 +614,7 @@ function todayStr(){
 }
 function toggleCheck(routineIdx, exIdx){
   if(!state.checks[routineIdx]) state.checks[routineIdx] = {};
-  const totalEx = ROUTINES[routineIdx].exercises.length;
+  const totalEx = dayTotalExercises(ROUTINES[routineIdx]);
   const prevDone = Object.values(state.checks[routineIdx]).filter(Boolean).length;
   const wasChecked = !!state.checks[routineIdx][exIdx];
   state.checks[routineIdx][exIdx] = !wasChecked;
@@ -558,7 +632,7 @@ function toggleCheck(routineIdx, exIdx){
   saveState();
 }
 function routineCompletion(routineIdx){
-  const total = ROUTINES[routineIdx].exercises.length;
+  const total = dayTotalExercises(ROUTINES[routineIdx]);
   const done = state.checks[routineIdx] ? Object.values(state.checks[routineIdx]).filter(Boolean).length : 0;
   return {done, total};
 }
@@ -609,15 +683,6 @@ document.querySelectorAll(".bottom-nav button").forEach(btn=>{
   });
 });
 
-document.getElementById("random-block-btn").addEventListener("click", ()=>{
-  const idx = Math.floor(Math.random()*ROUTINES.length);
-  currentRoutineIdx = idx;
-  state.currentRoutine = idx;
-  saveState();
-  renderRoutine(idx);
-  showScreen("screen-routine");
-});
-
 document.getElementById("routine-back").addEventListener("click", ()=>{
   renderRoutines();
   showScreen("screen-routines");
@@ -637,7 +702,7 @@ function renderRoutines(){
   const statsBar = document.getElementById("stats-bar");
   statsBar.innerHTML =
     '<div class="stat-tile"><div class="stat-num">🔥 '+computeStreak()+'</div><div class="stat-label">дней подряд</div></div>'+
-    '<div class="stat-tile"><div class="stat-num">✅ '+totalCompletions()+'</div><div class="stat-label">блоков выполнено всего</div></div>';
+    '<div class="stat-tile"><div class="stat-num">✅ '+totalCompletions()+'</div><div class="stat-label">дней выполнено всего</div></div>';
 
   const list = document.getElementById("routine-list");
   list.innerHTML = "";
@@ -671,9 +736,9 @@ function renderRoutines(){
 ========================================================= */
 function renderRoutine(idx){
   const r = ROUTINES[idx];
-  document.getElementById("routine-header-title").textContent = r.icon + " " + r.title;
+  document.getElementById("routine-header-title").textContent = r.title;
   document.getElementById("routine-title-block").innerHTML =
-    r.title + "<small>Блок " + (idx+1) + " из " + ROUTINES.length + "</small>";
+    r.title + "<small>День " + (idx+1) + " из " + ROUTINES.length + "</small>";
   document.getElementById("routine-prev").disabled = idx===0;
   document.getElementById("routine-next").disabled = idx===ROUTINES.length-1;
   document.getElementById("routine-tip").innerHTML = "💡 " + r.tip;
@@ -692,67 +757,76 @@ function renderRoutine(idx){
 
   const list = document.getElementById("routine-ex-list");
   list.innerHTML = "";
-  r.exercises.forEach((item, exIdx)=>{
-    const info = EXERCISES[item.id];
-    const checked = isChecked(idx, exIdx);
-    const row = document.createElement("div");
-    row.className = "ex-row" + (checked ? " checked" : "");
+  let flatIdx = 0;
+  r.exercises.forEach(sectionGroup=>{
+    const sectionTitle = document.createElement("div");
+    sectionTitle.className = "ex-section-title";
+    sectionTitle.textContent = sectionGroup.label;
+    list.appendChild(sectionTitle);
 
-    const check = document.createElement("div");
-    check.className = "ex-check";
-    check.textContent = checked ? "✓" : "";
-    check.addEventListener("click", ()=>{
-      if(navigator.vibrate) navigator.vibrate(15);
-      toggleCheck(idx, exIdx);
-      renderRoutine(idx);
+    sectionGroup.items.forEach(item=>{
+      const exIdx = flatIdx++;
+      const info = EXERCISES[item.id];
+      const checked = isChecked(idx, exIdx);
+      const row = document.createElement("div");
+      row.className = "ex-row" + (checked ? " checked" : "");
+
+      const check = document.createElement("div");
+      check.className = "ex-check";
+      check.textContent = checked ? "✓" : "";
+      check.addEventListener("click", ()=>{
+        if(navigator.vibrate) navigator.vibrate(15);
+        toggleCheck(idx, exIdx);
+        renderRoutine(idx);
+      });
+
+      const body = document.createElement("div");
+      body.className = "ex-body";
+      const name = document.createElement("div");
+      name.className = "ex-name";
+      name.textContent = info.name;
+      name.addEventListener("click", ()=> openInfo(item.id));
+      const meta = document.createElement("div");
+      meta.className = "ex-meta";
+      meta.textContent = item.meta;
+
+      const actions = document.createElement("div");
+      actions.className = "ex-actions";
+      const infoBtn = document.createElement("button");
+      infoBtn.textContent = "ⓘ Подробнее";
+      infoBtn.addEventListener("click", ()=> openInfo(item.id));
+      actions.appendChild(infoBtn);
+      if(item.timer){
+        const timerBtn = document.createElement("button");
+        timerBtn.className = "timer-btn";
+        timerBtn.textContent = "⏱ Таймер";
+        timerBtn.addEventListener("click", ()=> openTimer(info.name, item.timer, item.voice));
+        actions.appendChild(timerBtn);
+      }
+
+      body.appendChild(name);
+      body.appendChild(meta);
+      body.appendChild(actions);
+      row.appendChild(check);
+      row.appendChild(body);
+      list.appendChild(row);
     });
-
-    const body = document.createElement("div");
-    body.className = "ex-body";
-    const name = document.createElement("div");
-    name.className = "ex-name";
-    name.textContent = info.name;
-    name.addEventListener("click", ()=> openInfo(item.id));
-    const meta = document.createElement("div");
-    meta.className = "ex-meta";
-    meta.textContent = item.meta;
-
-    const actions = document.createElement("div");
-    actions.className = "ex-actions";
-    const infoBtn = document.createElement("button");
-    infoBtn.textContent = "ⓘ Подробнее";
-    infoBtn.addEventListener("click", ()=> openInfo(item.id));
-    actions.appendChild(infoBtn);
-    if(item.timer){
-      const timerBtn = document.createElement("button");
-      timerBtn.className = "timer-btn";
-      timerBtn.textContent = "⏱ Таймер";
-      timerBtn.addEventListener("click", ()=> openTimer(info.name, item.timer, item.voice));
-      actions.appendChild(timerBtn);
-    }
-
-    body.appendChild(name);
-    body.appendChild(meta);
-    body.appendChild(actions);
-    row.appendChild(check);
-    row.appendChild(body);
-    list.appendChild(row);
   });
 }
 
 /* =========================================================
-   RENDER: About screen (grouped by routine)
+   RENDER: About screen (grouped by category)
 ========================================================= */
 function renderAbout(){
   const list = document.getElementById("about-list");
   list.innerHTML = "";
-  ROUTINES.forEach(r=>{
+  CATEGORIES.forEach(cat=>{
     const title = document.createElement("div");
     title.className = "about-section-title";
-    title.textContent = r.icon + " " + r.title.toUpperCase();
+    title.textContent = cat.icon + " " + cat.title.toUpperCase();
     list.appendChild(title);
-    r.exercises.forEach(item=>{
-      const info = EXERCISES[item.id];
+    cat.ids.forEach(id=>{
+      const info = EXERCISES[id];
       const card = document.createElement("div");
       card.className = "about-card";
       card.innerHTML =
